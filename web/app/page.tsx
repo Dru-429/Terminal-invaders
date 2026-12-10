@@ -15,7 +15,7 @@ export default function Home () {
         <Navbar />
         <Hero />
         <Ctrl />
-        <Roadmap />
+        {/* <Roadmap /> */}
         <Downloads />
         <OpenSource />
         <Comics />
