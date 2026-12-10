@@ -1,23 +1,23 @@
 'use client'
 
 import { motion } from 'framer-motion'
-// import Image from "next/image";
+import Image from "next/image";
 
 const panels = [
   {
-    src: './assests/comic-p1.png',
+    src: '/assests/comic-p1.png',
     alt: 'Panel 1 — While I use AI agents in my code editor'
   },
   {
-    src: './assests/comic-p2.png',
+    src: '/assests/comic-p2.png',
     alt: 'Panel 2 — While they work, I start scrolling reels on my phone'
   },
   {
-    src: './assests/comic-p3.png',
+    src: '/assests/comic-p3.png',
     alt: 'Panel 3 — And end up scrolling reels for hours'
   },
   {
-    src: './assests/comic-p4.png',
+    src: '/assests/comic-p4.png',
     alt: 'Panel 4 — So I built a terminal based game'
   }
 ]
@@ -82,25 +82,18 @@ export function Comics () {
             transition={{ duration: 0.5 }}
             className='overflow-hidden border border-border bg-card p-1'
           >
-            <motion.img
+          
+            <Image
               src={p.src}
               alt={p.alt}
-              className='block h-full w-full  '
+              className='block h-full w-full md:grayscale hover:grayscale-0 transition-all duration-200'
               loading='lazy'
+              height={500}
+              width={500}
               style={{
                 width: '100%',
                 height: '100%',
                 objectFit: 'contain',
-                filter: 'grayscale(100%)' 
-              }}
-              whileHover={{
-                filter: 'grayscale(0%)',
-              }}
-              whileTap={{
-                filter: 'grayscale(0%)',
-              }}
-              transition={{
-                duration: 0.2, 
               }}
             />
           </motion.div>

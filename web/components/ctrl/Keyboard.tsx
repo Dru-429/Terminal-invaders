@@ -106,7 +106,7 @@ function KeyDiagram () {
               textAnchor={p.anchor}
               fill='var(--color-foreground)'
               fontFamily='var(--font-mono)'
-              fontSize='11'
+              fontSize='12'
               letterSpacing='2'
             >
               {p.label}
@@ -169,7 +169,7 @@ function KeyCap ({
         y={y + h / 2 + (small ? 4 : 6)}
         textAnchor='middle'
         fill='var(--color-foreground)'
-        fontFamily='var(--font-display)'
+        fontFamily='var(--font-mono)'
         fontSize={small ? 14 : 22}
         letterSpacing={small ? 2 : 0}
       >
