@@ -21,6 +21,9 @@ import { getStats } from "../services/score.service.js";
 import { notifications, bannerText } from "../notifications/manager.js";
 
 const { terminal: term } = pkg;
+let previousFrame = "";
+let previousWidth = 0;
+let previousHeight = 0;
 
 function isBlank(char: string | undefined): boolean {
   return !char || char === " " || char === "\u2800";
@@ -78,17 +81,17 @@ export function render(): void {
     nukeLines.length
   );
 
-  let rendered = "";
-
   // Keep the fixed game canvas inside the visible terminal after a resize.
   // Leave its last column/row unused to avoid automatic wrapping and scrolling.
   const visibleRows = Math.min(maxLines, Math.max(0, term.height - 1));
+  const visibleCols = Math.max(0, term.width - 1);
+  const frame = Array.from({ length: visibleRows }, () => Array<string>(visibleCols).fill(" "));
   for (let y = 0; y < visibleRows; y++) {
     const aLine = alienLines[y] || "";
     const sLine = shipLines[y] || "";
     const nLine = nukeLines[y] || "";
 
-    const maxCols = Math.min(Math.max(aLine.length, sLine.length, nLine.length), Math.max(0, term.width - 1));
+    const maxCols = Math.min(Math.max(aLine.length, sLine.length, nLine.length), visibleCols);
 
     for (let x = 0; x < maxCols; x++) {
       const sChar = sLine[x];
@@ -96,32 +99,30 @@ export function render(): void {
       const nChar = nLine[x];
 
       if (!isBlank(sChar)) {
-        rendered += chalk.yellow(sChar);
+        frame[y]![x] = chalk.yellow(sChar);
       } else if (!isBlank(nChar)) {
         if (y > 0 && isBlank(nLine[x])) {
-          rendered += chalk.magenta(nChar);
+          frame[y]![x] = chalk.magenta(nChar);
         } else {
-          rendered += chalk.red(nChar);
+          frame[y]![x] = chalk.red(nChar);
         }
       } else if (!isBlank(aChar)) {
-        rendered += chalk.white(aChar);
-      } else {
-        rendered += " ";
+        frame[y]![x] = chalk.white(aChar);
       }
     }
-
-    if (y + 1 < visibleRows) rendered += "\n";
   }
 
-  term.moveTo(1, 1);
-  process.stdout.write(rendered);
-
-  const writeAt = (x: number, y: number, color: string, text: string) => {
-    if (y < term.height && x < term.width) term.moveTo(x, y)[color](text.slice(0, term.width - x));
+  const writeAt = (x: number, y: number, color: "white" | "brightBlue" | "brightGreen" | "red", text: string) => {
+    const row = frame[y - 1];
+    if (!row) return;
+    for (let i = 0; i < text.length && x - 1 + i < visibleCols; i++) {
+      row[x - 1 + i] = term.str[color](text[i]!);
+    }
   };
+  const highestScore = getStats().highestScore;
   writeAt(28, 2, "white", "← → Move | Auto Fire | R Restart");
   writeAt(2, 1, "brightBlue", ` SCORE: ${String(game.score).padStart(5, "0")} `);
-  writeAt(60, 1, "brightGreen", `HIGHEST SCORE: ${String(getStats().highestScore).padStart(5, "0")} `);
+  writeAt(60, 1, "brightGreen", `HIGHEST SCORE: ${String(highestScore).padStart(5, "0")} `);
 
   if (game.gameOver) {
     const msg = figlet.textSync("GAME OVER");
@@ -131,10 +132,21 @@ export function render(): void {
       writeAt(10, 6 + index, "red", line);
     });
     writeAt(30, 12, "brightBlue", `SCORE: ${game.score}`);
-    writeAt(30, 13, "brightGreen", `HIGHEST SCORE: ${getStats().highestScore}`);
+    writeAt(30, 13, "brightGreen", `HIGHEST SCORE: ${highestScore}`);
   }
 
   const notification = notifications.current();
   const banner = notification ? bannerText(notification.message, term.width, term.height) : "";
-  if (banner) term.moveTo(2, 2).brightGreen(banner);
+  if (banner) writeAt(2, 2, "brightGreen", banner);
+
+  // Composite the HUD and overlays before writing: the terminal must never see
+  // an intermediate canvas that erases GAME OVER. Static frames need no output,
+  // but notification changes, restart and resizing still trigger a repaint.
+  const rendered = frame.map(row => row.join("")).join("\n");
+  if (rendered !== previousFrame || term.width !== previousWidth || term.height !== previousHeight) {
+    process.stdout.write(term.str.moveTo(1, 1) + rendered);
+    previousFrame = rendered;
+    previousWidth = term.width;
+    previousHeight = term.height;
+  }
 }

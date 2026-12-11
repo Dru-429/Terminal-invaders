@@ -262,7 +262,7 @@ test('status, setup and disconnect commands do not start player onboarding', asy
   }
 });
 
-test('actual renderer and controls keep running while notifications arrive and expire, including resize', async t => {
+test('renderer keeps gameplay responsive and game-over frames stable through notifications, expiry, resize and restart', async t => {
   const home = await fixture(t);
   const result = await child([], home, '', fileURLToPath(new URL('./render-fixture.mjs', import.meta.url)));
   assert.deepEqual(result, { code: 0, stdout: 'renderer verified\n', stderr: '' });
