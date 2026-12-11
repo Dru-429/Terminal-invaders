@@ -17,6 +17,11 @@ import { shoot } from "./bullets.js";
 import { recordGame } from "../services/score.service.js";
 
 let scoreRecorded = false;
+let frameTimer: ReturnType<typeof setTimeout> | undefined;
+
+export function stopGameLoop(): void {
+  clearTimeout(frameTimer);
+}
 
 export function clampShip(): void {
   game.ship.x = Math.max(
@@ -160,5 +165,5 @@ export function resetGame(): void {
 export function gameLoop(): void {
   update();
   render();
-  setTimeout(gameLoop, 40);
+  frameTimer = setTimeout(gameLoop, 40);
 }

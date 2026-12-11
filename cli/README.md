@@ -24,6 +24,74 @@ cd Terminal-invaders
 npm install terminal-kit drawille-canvas figlet
 ```
 
+## AI agent completion notifications
+
+While you play, a compact green HUD banner can tell you when **Codex CLI** or
+**Claude Code** finishes responding. Each notification lasts five seconds;
+gameplay and keyboard input continue. Completion means the agent ended a turn,
+not that its work succeeded.
+
+On the first interactive launch after installation or upgrade, the game detects
+supported agents from local configuration directories or PATH. It asks which
+agents to connect and requests confirmation before changing their user settings.
+You can skip; the choice is saved separately from your player and scores. With
+no detected agents, onboarding silently completes. No agent settings are changed
+during npm installation. Setup never installs or starts an agent.
+
+```bash
+terminal-invaders setup       # Select agents and confirm local configuration changes
+terminal-invaders status      # Inspect detected integrations and configuration paths
+terminal-invaders disconnect  # Select integrations and confirm their removal
+```
+
+Codex uses its official top-level `notify` command for `agent-turn-complete` JSON.
+Claude Code uses a `Stop` command hook, with JSON received on stdin and exec-form
+`command`/`args` to avoid shell quoting and Windows npm shim problems. Use current
+agent versions; older Claude versions may need upgrading to support exec-form
+hooks. Restart agents after setup or disconnect, and review Claude's `/hooks`
+menu if it requests approval. Project or managed agent settings can override or
+disable user hooks. Stop hooks may also fire before another hook asks Claude to
+continue; the banner does not promise that all background work is done.
+
+Setup respects `CODEX_HOME` and `CLAUDE_CONFIG_DIR`, otherwise using
+`~/.codex/config.toml` and `~/.claude/settings.json`. Existing settings are retained,
+Claude Stop hooks are appended, and conflicting Codex notification commands are
+left unchanged with an explanation. Each edited existing configuration gets a
+private `.terminal-invaders-*.bak` sibling first. Updates use atomic replacement;
+unparseable files and symlinks are left unchanged. Disconnect removes only exact
+hooks recorded by this installation, preserving subsequent user edits. Codex
+comments are preserved for normal setup/removal; removing a user-reformatted
+managed key may reformat TOML comments. Setup failure does not block the game;
+run `setup` to retry.
+
+To test without an agent, start the game, then run these in another terminal:
+
+```bash
+terminal-invaders notify codex
+terminal-invaders notify claude
+```
+
+Delivery is entirely local, using `~/.terminal-invaders/events.jsonl`; it needs
+no network, backend, daemon, or AI calls. Only event IDs, agent names, fixed
+completion messages, and timestamps are saved. Old events are skipped at game
+startup. All active game instances receive new events independently, polling
+every 250 ms. The file is capped at 1 MiB and resets once all live games have
+read it. At capacity, new events are silently dropped while a game has unread
+data; unread events are preserved. The display queue holds up to eight waiting
+notifications. Very small terminals crop or hide the banner. Private POSIX file
+modes apply on macOS/Linux; Windows uses the user's directory ACLs.
+
+Hooks use absolute paths to Node and this installed package, so unrelated working
+directories and spaces in paths work. Keep that installation available; after
+moving/replacing Node, using a temporary `npx` install, or relocating the package,
+run `setup` again. WSL, remote agents, containers, and separate user accounts must
+share the same home storage to deliver to the same game. Notifications require
+Node.js 18 or later. Automated checks run with `npm test`; build with
+`npm run build`, and inspect distribution with `npm pack --dry-run`.
+
+Official contracts: [Codex notifications](https://developers.openai.com/codex/config-advanced/#notifications)
+and [Claude Code hooks](https://code.claude.com/docs/en/hooks).
+
 ## Controls
 
 | Key | Action |

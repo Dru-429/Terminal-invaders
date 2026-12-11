@@ -18,6 +18,7 @@ import { drawShip } from "./ship.js";
 import { drawAlien } from "./aliens.js";
 import { drawNukes } from "./nukes.js";
 import { getStats } from "../services/score.service.js";
+import { notifications, bannerText } from "../notifications/manager.js";
 
 const { terminal: term } = pkg;
 
@@ -79,12 +80,15 @@ export function render(): void {
 
   let rendered = "";
 
-  for (let y = 0; y < maxLines; y++) {
+  // Keep the fixed game canvas inside the visible terminal after a resize.
+  // Leave its last column/row unused to avoid automatic wrapping and scrolling.
+  const visibleRows = Math.min(maxLines, Math.max(0, term.height - 1));
+  for (let y = 0; y < visibleRows; y++) {
     const aLine = alienLines[y] || "";
     const sLine = shipLines[y] || "";
     const nLine = nukeLines[y] || "";
 
-    const maxCols = Math.max(aLine.length, sLine.length, nLine.length);
+    const maxCols = Math.min(Math.max(aLine.length, sLine.length, nLine.length), Math.max(0, term.width - 1));
 
     for (let x = 0; x < maxCols; x++) {
       const sChar = sLine[x];
@@ -106,30 +110,31 @@ export function render(): void {
       }
     }
 
-    rendered += "\n";
+    if (y + 1 < visibleRows) rendered += "\n";
   }
 
   term.moveTo(1, 1);
   process.stdout.write(rendered);
 
-  term.moveTo(28, 2).white("← → Move | Auto Fire | R Restart");
-  term
-    .moveTo(2, 1)
-    .brightBlue(` SCORE: ${String(game.score).padStart(5, "0")} `);
-  term
-    .moveTo(60, 1)
-    .brightGreen(`HIGHEST SCORE: ${String(getStats().highestScore).padStart(5, "0")} `);
+  const writeAt = (x: number, y: number, color: string, text: string) => {
+    if (y < term.height && x < term.width) term.moveTo(x, y)[color](text.slice(0, term.width - x));
+  };
+  writeAt(28, 2, "white", "← → Move | Auto Fire | R Restart");
+  writeAt(2, 1, "brightBlue", ` SCORE: ${String(game.score).padStart(5, "0")} `);
+  writeAt(60, 1, "brightGreen", `HIGHEST SCORE: ${String(getStats().highestScore).padStart(5, "0")} `);
 
   if (game.gameOver) {
     const msg = figlet.textSync("GAME OVER");
     const lines = msg.split("\n");
 
     lines.forEach((line, index) => {
-      term.moveTo(10, 6 + index).red(line);
+      writeAt(10, 6 + index, "red", line);
     });
-    term.moveTo(30, 12).brightBlue(`SCORE: ${game.score}`);
-    term.moveTo(30, 13).brightGreen(
-      `HIGHEST SCORE: ${getStats().highestScore}`
-    );
+    writeAt(30, 12, "brightBlue", `SCORE: ${game.score}`);
+    writeAt(30, 13, "brightGreen", `HIGHEST SCORE: ${getStats().highestScore}`);
   }
+
+  const notification = notifications.current();
+  const banner = notification ? bannerText(notification.message, term.width, term.height) : "";
+  if (banner) term.moveTo(2, 2).brightGreen(banner);
 }
