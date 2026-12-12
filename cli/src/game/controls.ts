@@ -3,9 +3,9 @@ import { game } from "./state.js";
 
 const { terminal: term } = pkg;
 
-export function setupControls(resetGame: () => void, clampShip: () => void) {
+export function setupControls(resetGame: () => void, clampShip: () => void, quit: () => void = () => process.exit()) {
   term.on("key", (name: string) => {
-    if (name === "CTRL_C") process.exit();
+    if (name === "CTRL_C") { quit(); return; }
 
     if (game.gameOver && (name === "r" || name === "R")) {
       resetGame();
