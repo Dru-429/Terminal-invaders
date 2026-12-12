@@ -7,7 +7,7 @@
 ### Install from package
 
 ```bash
-npm i terminal-invaders@latest
+npm i terminal-invaders
 npx terminal-invaders
 ```
 or
@@ -24,7 +24,30 @@ cd Terminal-invaders
 npm install terminal-kit drawille-canvas figlet
 ```
 
-## AI agent completion notifications
+## Controls
+
+| Key | Action |
+|---|---|
+| Left Arrow | Move ship left |
+| Right Arrow | Move ship right |
+| Spacebar | Shoot bullet |
+| R | Restart game after game over |
+| CTRL+C | Quit application |
+
+
+## Overview
+
+<img width="651" height="378" alt="Screenshot 2026-03-24 125451" src="https://github.com/user-attachments/assets/7cb77dbe-444d-4fbb-aa8c-09c0383cedc4" />
+
+<img width="762" height="490" alt="Screenshot 2026-03-24 122050" src="https://github.com/user-attachments/assets/65dd0c4d-9ac7-4087-b32d-e1ea7e827463" />
+
+
+`Terminal Invaders` is a retro-style shooter built 100% for the command line. It uses Braille-character rendering to achieve higher visual fidelity within a text console, delivering smooth pixel-like animation in a terminal window.
+
+Aliens, bullets, and the player ship are drawn on layered drawille canvases and composited together with colorful terminal-kit output. This is a nostalgic Space Invaders clone with modern Node.js tooling for an immediate plug-and-play CLI experience.
+
+
+## NEW: AI agent completion notifications
 
 While you play, a compact green HUD banner can tell you when **Codex CLI** or
 **Claude Code** finishes responding. Each notification lasts five seconds;
@@ -70,46 +93,6 @@ To test without an agent, start the game, then run these in another terminal:
 terminal-invaders notify codex
 terminal-invaders notify claude
 ```
-
-Delivery is entirely local, using `~/.terminal-invaders/events.jsonl`; it needs
-no network, backend, daemon, or AI calls. Only event IDs, agent names, fixed
-completion messages, and timestamps are saved. Old events are skipped at game
-startup. All active game instances receive new events independently, polling
-every 250 ms. The file is capped at 1 MiB and resets once all live games have
-read it. At capacity, new events are silently dropped while a game has unread
-data; unread events are preserved. The display queue holds up to eight waiting
-notifications. Very small terminals crop or hide the banner. Private POSIX file
-modes apply on macOS/Linux; Windows uses the user's directory ACLs.
-
-Hooks use absolute paths to Node and this installed package, so unrelated working
-directories and spaces in paths work. Keep that installation available; after
-moving/replacing Node, using a temporary `npx` install, or relocating the package,
-run `setup` again. WSL, remote agents, containers, and separate user accounts must
-share the same home storage to deliver to the same game. Notifications require
-Node.js 18 or later. Automated checks run with `npm test`; build with
-`npm run build`, and inspect distribution with `npm pack --dry-run`.
-
-Official contracts: [Codex notifications](https://developers.openai.com/codex/config-advanced/#notifications)
-and [Claude Code hooks](https://code.claude.com/docs/en/hooks).
-
-## Controls
-
-| Key | Action |
-|---|---|
-| Left Arrow | Move ship left |
-| Right Arrow | Move ship right |
-| Spacebar | Shoot bullet |
-| R | Restart game after game over |
-| CTRL+C | Quit application |
-
-
-## Overview
-
-`Terminal Invaders` is a retro-style shooter built 100% for the command line. It uses Braille-character rendering to achieve higher visual fidelity within a text console, delivering smooth pixel-like animation in a terminal window.
-
-Aliens, bullets, and the player ship are drawn on layered drawille canvases and composited together with colorful terminal-kit output. This is a nostalgic Space Invaders clone with modern Node.js tooling for an immediate plug-and-play CLI experience.
-
-
 
 ## Features
 
