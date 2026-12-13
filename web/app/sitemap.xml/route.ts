@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-
-const SITE_URL = process.env.NEXT_PUBLIC_WEBSITE_URL?.replace(/\/$/, "") ?? "https://www.dhruvx.studio";
+import { SITE_URL } from "@/lib/seo";
 
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

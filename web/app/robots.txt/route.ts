@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-
-const SITE_URL = process.env.NEXT_PUBLIC_WEBSITE_URL?.replace(/\/$/, "") ?? "https://www.dhruvx.studio";
+import { SITE_URL } from "@/lib/seo";
 
 const body = `User-agent: *
 Allow: /

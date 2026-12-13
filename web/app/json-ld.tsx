@@ -1,21 +1,21 @@
-const WEBSITE_URL = process.env.NEXT_PUBLIC_WEBSITE_URL?.replace(/\/$/, "") ?? "https://www.dhruvx.studio";
+import { SITE_URL, seo } from "@/lib/seo";
+import { PERSONAL_PORTFOLIO_URL } from "@/lib/links";
 
 export default function JsonLd() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    url: WEBSITE_URL,
+    url: SITE_URL,
     name: "Terminal Invaders",
-    description:
-      "Terminal Invaders is a retro-inspired arcade experience with a global leaderboard, player profiles, and modern terminal style.",
+    description: seo.openGraph?.description,
     publisher: {
       "@type": "Person",
       name: "Dhruv Sahoo",
-      url: "https://www.dhruvx.studio",
+      url: PERSONAL_PORTFOLIO_URL,
     },
     potentialAction: {
       "@type": "SearchAction",
-      target: `${WEBSITE_URL}/?q={search_term_string}`,
+      target: `${SITE_URL}/?q={search_term_string}`,
       "query-input": "required name=search_term_string",
     },
   };
