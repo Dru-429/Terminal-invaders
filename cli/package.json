@@ -1,6 +1,6 @@
 {
   "name": "terminal-invaders",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "A retro-style Space Invaders game for the terminal using Braille graphics.",
   "main": "dist/index.js",
   "type": "module",
