@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_WEBSITE_URL?.replace(/\/$/, "") ?? "https://www.dhruvsahoo.me"
+    process.env.NEXT_PUBLIC_WEBSITE_URL?.replace(/\/$/, "") ?? "https://www.dhruvx.studio"
   ),
   title: "Terminal Invaders — Retro arcade leaderboard for coder commanders",
   description:
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     description:
       "Terminal Invaders is a retro-inspired arcade experience with a global leaderboard, player profiles, and modern terminal style.",
     type: "website",
-    url: process.env.NEXT_PUBLIC_WEBSITE_URL?.replace(/\/$/, "") ?? "https://www.dhruvsahoo.me",
+    url: process.env.NEXT_PUBLIC_WEBSITE_URL?.replace(/\/$/, "") ?? "https://www.dhruvx.studio",
     siteName: "Terminal Invaders",
   },
   twitter: {
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
       "Terminal Invaders is a retro-inspired arcade experience with a global leaderboard, player profiles, and modern terminal style.",
   },
   other: {
-    canonical: process.env.NEXT_PUBLIC_WEBSITE_URL?.replace(/\/$/, "") ?? "https://www.dhruvsahoo.me",
+    canonical: process.env.NEXT_PUBLIC_WEBSITE_URL?.replace(/\/$/, "") ?? "https://www.dhruvx.studio",
   },
 };
 

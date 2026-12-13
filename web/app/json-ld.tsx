@@ -1,4 +1,4 @@
-const WEBSITE_URL = process.env.NEXT_PUBLIC_WEBSITE_URL?.replace(/\/$/, "") ?? "https://www.dhruvsahoo.me";
+const WEBSITE_URL = process.env.NEXT_PUBLIC_WEBSITE_URL?.replace(/\/$/, "") ?? "https://www.dhruvx.studio";
 
 export default function JsonLd() {
   const jsonLd = {
@@ -11,7 +11,7 @@ export default function JsonLd() {
     publisher: {
       "@type": "Person",
       name: "Dhruv Sahoo",
-      url: "https://www.dhruvsahoo.me",
+      url: "https://www.dhruvx.studio",
     },
     potentialAction: {
       "@type": "SearchAction",
